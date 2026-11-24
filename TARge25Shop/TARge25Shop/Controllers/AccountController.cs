@@ -77,7 +77,7 @@ namespace TARge25Shop.Controllers
                         [
                         "Area", "Accounts",
                         "Issue", "Success",
-                        "StatusMessage", "Registration Sucess",
+                        "StatusMessage", "Registration Success",
                         "ActedOn", $"{vm.Email}",
                         "CreatedAccountData", $"{vm.Email}\n{vm.City}\n[password hidden]\n[password hidden]"
                         ];
@@ -141,7 +141,7 @@ namespace TARge25Shop.Controllers
             }
 
             ViewBag.Error = errordatas;
-            ViewBag.ErrorTitles = "Email cannot be confiirmed";
+            ViewBag.ErrorTitles = "Email cannot be confirmed";
             ViewBag.ErrorMessage = $"The user email, with userid of {userId}, cannot be confirmed";
             return View("Error", new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier});
                 
@@ -288,11 +288,53 @@ namespace TARge25Shop.Controllers
 
                 }
                 //tuleb teha error
-                return View("ResetPasswordConfirmation");
+                return View(model);
 
             }
             //üle vaadata          
             return View(model);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> ChangePassword(ChangePasswordViewModel model)
+        {
+            if (ModelState.IsValid)
+            {
+                var user = await _userManager.GetUserAsync(User);
+
+                //kui user on null, siis suuna login vaatesse
+                if (user == null)
+                {
+                    
+
+                    return RedirectToAction("Login");
+                }
+                //var result muutuja peab kasutama meetodit muudaPassword
+                var result = await _userManager.ChangePasswordAsync(user, model.CurrentPassword, model.NewPassword);
+                //kui ei ole edukas, siis näita veateadet
+                if ( !result.Succeeded)
+                {
+                    foreach ( var error in result.Errors)
+                    {
+                        ModelState.AddModelError(string.Empty, error.Description);
+                    }
+                    return View();
+                }
+                //tuleb asutada vvärskenda sisse kirjutamist signin meetodit
+                await _signInManager.RefreshSignInAsync(user);
+                return View("ChangePasswordConfirmation");
+                //suunab vaatele muutsid salasõna edukalt
+            }
+
+            return View(model);
+        }
+
+
+        [HttpPost]
+        public async Task<IActionResult> Logout()
+        {
+            await _signInManager.SignOutAsync();
+            return RedirectToAction("Index", "Home");
         }
     }
 }
