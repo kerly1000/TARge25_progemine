@@ -1,9 +1,12 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using System.Reflection;
+
 using TARge25Shop.ApplicationServices.Services;
+using TARge25Shop.ApplicationServices.Services.Library;
 using TARge25Shop.Core.Domain;
 using TARge25Shop.Core.ServiceInterface;
+using TARge25Shop.Core.ServiceInterface.ILibrary;
 using TARge25Shop.Data;
 
 namespace TARge25Shop
@@ -24,6 +27,12 @@ namespace TARge25Shop
             builder.Services.AddHttpClient<IChuckNorrisServices, ChuckNorrisServices>();
             builder.Services.AddHttpClient<ICocktailServices, CocktailServices>();
             builder.Services.AddScoped<IEmailServices, EmailServices>();
+
+            builder.Services.AddScoped<IBookServices, BookServices>();
+
+            builder.Services.AddScoped<IReaderServices, ReaderServices>();
+
+            builder.Services.AddScoped<ILoanServices, LoanServices>();
 
             //on vaja alla laadida Microsoft.EntityFrameworkCore.SqlServer NuGet pakett,
             //et kasutada UseSqlServer meetodit
@@ -50,15 +59,15 @@ namespace TARge25Shop
                 .AddDefaultTokenProviders()
                 .AddTokenProvider<DataProtectorTokenProvider<ApplicationUser>>("CustomEmailConfirmation");
 
-            builder.Services.AddAuthentication()
-                .AddGoogle(googleOptions =>
-                {
-                    googleOptions.ClientId = builder.Configuration["Authentication:Google:ClientId"]
-                        ?? throw new InvalidOperationException("Google ClientId not found.");
+            //builder.Services.AddAuthentication()
+            //  .AddGoogle(googleOptions =>
+            //    {
+            //        googleOptions.ClientId = builder.Configuration["Authentication:Google:ClientId"]
+            //            ?? throw new InvalidOperationException("Google ClientId not found.");
 
-                    googleOptions.ClientSecret = builder.Configuration["Authentication:Google:ClientSecret"]
-                        ?? throw new InvalidOperationException("Google ClientSecret not found.");
-                });
+            //        googleOptions.ClientSecret = builder.Configuration["Authentication:Google:ClientSecret"]
+            //            ?? throw new InvalidOperationException("Google ClientSecret not found.");
+            //    });
 
             var app = builder.Build();
 
