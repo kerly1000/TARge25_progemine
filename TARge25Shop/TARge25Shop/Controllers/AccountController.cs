@@ -11,6 +11,7 @@ using TARge25Shop.Models.Account;
 
 namespace TARge25Shop.Controllers
 {
+    
     public class AccountController : Controller
     {
         private readonly UserManager<ApplicationUser> _userManager;
