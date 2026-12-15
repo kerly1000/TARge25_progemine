@@ -18,6 +18,7 @@
         li.textContent = user + ": " + message;
 
         document.getElementById("messageList").appendChild(li);
+        li.textContext = `${user} says: ${message}`;
     });
 
     // Ühenduse loomine
